@@ -1,0 +1,156 @@
+@model DangKyGoiListViewModel
+@{
+    ViewData["Title"] = "Quản lý Đăng ký gói tập";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-clipboard-check-fill text-primary me-2"></i>Đăng ký gói</h1>
+        <p class="page-subtitle">Quản lý đăng ký gói tập của hội viên</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary" id="btnAddDangKy">
+        <i class="bi bi-plus-lg me-2"></i>Đăng ký gói mới
+    </a>
+</div>
+
+<!-- Filter -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Tìm kiếm hội viên</label>
+            <input name="search" value="@Model.Search" class="form-control" placeholder="Tên hội viên..." id="searchDK" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Trạng thái</label>
+            <select name="trangThai" class="form-select" id="filterTrangThaiDK">
+                <option value="TatCa" selected="@(Model.TrangThai == "TatCa")">Tất cả</option>
+                <option value="DangHoatDong" selected="@(Model.TrangThai == "DangHoatDong")">Đang hoạt động</option>
+                <option value="HetHan" selected="@(Model.TrangThai == "HetHan")">Hết hạn</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Từ ngày</label>
+            <input type="date" name="tuNgay" value="@Model.TuNgay?.ToString("yyyy-MM-dd")" class="form-control" id="tuNgayDK" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Đến ngày</label>
+            <input type="date" name="denNgay" value="@Model.DenNgay?.ToString("yyyy-MM-dd")" class="form-control" id="denNgayDK" />
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-primary w-100" id="btnSearchDK">
+                <i class="bi bi-search me-1"></i>Tìm kiếm
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">Tổng <strong>@Model.TotalCount</strong> đăng ký</span>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Hội viên</th>
+                        <th>Gói tập</th>
+                        <th>
+                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-trangThai="@Model.TrangThai"
+                               asp-route-sortBy="NgayBatDau" asp-route-sortDesc="@(Model.SortBy == "NgayBatDau" && !Model.SortDesc)" class="sort-link">
+                                Ngày bắt đầu <i class="bi bi-arrow-down-up"></i>
+                            </a>
+                        </th>
+                        <th>Ngày kết thúc</th>
+                        <th>
+                            <a asp-action="Index" asp-route-search="@Model.Search" asp-route-trangThai="@Model.TrangThai"
+                               asp-route-sortBy="TongTien" asp-route-sortDesc="@(Model.SortBy == "TongTien" && !Model.SortDesc)" class="sort-link">
+                                Tổng tiền <i class="bi bi-arrow-down-up"></i>
+                            </a>
+                        </th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>Không có dữ liệu
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var (dk, i) in Model.Items.Select((x, i) => (x, i)))
+                    {
+                        var isExpired = dk.NgayKetThuc < DateTime.Today;
+                        <tr>
+                            <td class="text-muted">@((Model.Page - 1) * Model.PageSize + i + 1)</td>
+                            <td>
+                                <div class="fw-semibold">@dk.HoiVien?.HoTen</div>
+                                <small class="text-muted">@dk.HoiVien?.TenDangNhap</small>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">@dk.GoiTap?.TenGoi</span></td>
+                            <td>@dk.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                            <td class="@(isExpired ? "text-danger" : "")">@dk.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                            <td class="fw-semibold text-success">@dk.TongTien.ToString("N0") ₫</td>
+                            <td>
+                                @if (dk.TrangThai == "DangHoatDong")
+                                {
+                                    <span class="badge-active">Đang hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-expired">Hết hạn</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@dk.MaDangKy" class="btn btn-outline-info btn-action me-1">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@dk.MaDangKy" method="post" class="delete-form" id="deleteFormDK_@dk.MaDangKy">
+                                    @Html.AntiForgeryToken()
+                                    <button type="button" class="btn btn-outline-danger btn-action"
+                                            data-delete-form="deleteFormDK_@dk.MaDangKy">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-trangThai="@Model.TrangThai" asp-route-page="@(Model.Page - 1)">«</a>
+                </li>
+            }
+            @for (int p = Math.Max(1, Model.Page - 2); p <= Math.Min(Model.TotalPages, Model.Page + 2); p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-trangThai="@Model.TrangThai" asp-route-page="@p">@p</a>
+                </li>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search"
+                       asp-route-trangThai="@Model.TrangThai" asp-route-page="@(Model.Page + 1)">»</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

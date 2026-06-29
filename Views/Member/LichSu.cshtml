@@ -1,0 +1,63 @@
+@model List<GymManagement.Models.DangKyGoi>
+@{
+    ViewData["Title"] = "Lịch sử đăng ký gói";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-clock-history text-primary me-2"></i>Lịch sử đăng ký</h1>
+        <p class="page-subtitle">Toàn bộ lịch sử đăng ký gói tập của bạn</p>
+    </div>
+    <a asp-action="Dashboard" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Dashboard
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Gói tập</th>
+                        <th>Ngày bắt đầu</th>
+                        <th>Ngày kết thúc</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>Chưa có lịch sử đăng ký
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var (dk, i) in Model.Select((x, i) => (x, i)))
+                    {
+                        <tr>
+                            <td class="text-muted">@(i + 1)</td>
+                            <td class="fw-semibold">@dk.GoiTap?.TenGoi</td>
+                            <td>@dk.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                            <td class="@(dk.NgayKetThuc < DateTime.Today ? "text-danger" : "")">@dk.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                            <td class="text-success fw-semibold">@dk.TongTien.ToString("N0") ₫</td>
+                            <td>
+                                @if (dk.TrangThai == "DangHoatDong")
+                                {
+                                    <span class="badge-active">Đang hoạt động</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-expired">Hết hạn</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

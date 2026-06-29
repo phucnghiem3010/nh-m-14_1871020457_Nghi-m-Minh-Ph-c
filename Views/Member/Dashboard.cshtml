@@ -1,0 +1,191 @@
+@model MemberDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard hội viên";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-speedometer2 text-primary me-2"></i>Dashboard</h1>
+        <p class="page-subtitle">Xin chào, <strong>@Model.NguoiDung.HoTen</strong>!</p>
+    </div>
+    <a asp-controller="GoiTap" asp-action="Index" class="btn btn-primary" id="btnXemGoiTap">
+        <i class="bi bi-box-fill me-2"></i>Xem gói tập
+    </a>
+</div>
+
+<!-- Expiry warning -->
+@if (Model.SapHetHan)
+{
+    <div class="expiry-warning mb-4">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
+            <div>
+                <strong>Sắp hết hạn!</strong> Gói tập của bạn sẽ hết hạn sau <strong>@Model.SoNgayConLai ngày</strong> nữa.
+                Liên hệ quản trị viên để gia hạn.
+            </div>
+        </div>
+    </div>
+}
+@if (Model.DaHetHan)
+{
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-x-circle-fill fs-4"></i>
+        <div>
+            <strong>Gói tập đã hết hạn!</strong> Vui lòng liên hệ quản trị viên để đăng ký gói mới.
+        </div>
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <!-- Current Package Card -->
+    <div class="col-lg-5">
+        @if (Model.GoiHienTai != null)
+        {
+            <div class="countdown-card h-100">
+                <h6 class="text-muted mb-3" style="font-size:.8rem;text-transform:uppercase;letter-spacing:1px">
+                    <i class="bi bi-box-fill me-2"></i>Gói tập hiện tại
+                </h6>
+                <div class="fw-bold fs-4 mb-2" style="color:#fff">@Model.GoiHienTai.GoiTap?.TenGoi</div>
+
+                @if (!Model.DaHetHan)
+                {
+                    <div class="mt-3 mb-2">
+                        <div class="countdown-days">@Model.SoNgayConLai</div>
+                        <div class="text-muted" style="font-size:.85rem">ngày còn lại</div>
+                    </div>
+                }
+
+                <hr style="border-color:rgba(255,255,255,.1)" />
+                <div class="row">
+                    <div class="col-6">
+                        <div class="small opacity-75">Ngày bắt đầu</div>
+                        <div class="fw-semibold">@Model.GoiHienTai.NgayBatDau.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="small opacity-75">Ngày kết thúc</div>
+                        <div class="fw-semibold @(Model.DaHetHan ? "text-danger" : "")">@Model.GoiHienTai.NgayKetThuc.ToString("dd/MM/yyyy")</div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="small opacity-75">Tổng tiền</div>
+                    <div class="fw-bold fs-5" style="color:#6c63ff">@Model.GoiHienTai.TongTien.ToString("N0") ₫</div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card h-100 border-dashed text-center d-flex align-items-center justify-content-center p-4" style="border: 2px dashed #dee2e6;">
+                <i class="bi bi-inbox text-muted fs-1 mb-2"></i>
+                <p class="text-muted">Bạn chưa đăng ký gói tập nào</p>
+                <a asp-controller="GoiTap" asp-action="Index" class="btn btn-primary mt-2">
+                    <i class="bi bi-box-fill me-2"></i>Xem gói tập
+                </a>
+            </div>
+        }
+    </div>
+
+    <!-- Info cards -->
+    <div class="col-lg-7">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card text-center p-4">
+                    @if (!string.IsNullOrEmpty(Model.NguoiDung.AnhDaiDien))
+                    {
+                        <img src="@Model.NguoiDung.AnhDaiDien" class="rounded-circle mx-auto mb-3" style="width:70px;height:70px;object-fit:cover;border:3px solid var(--accent)" />
+                    }
+                    else
+                    {
+                        <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width:70px;height:70px;background:var(--accent);color:white;font-size:2rem;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                    }
+                    <h6 class="fw-bold">@Model.NguoiDung.HoTen</h6>
+                    <p class="text-muted small">@Model.NguoiDung.TenDangNhap</p>
+                    @if (!string.IsNullOrEmpty(Model.NguoiDung.SoDienThoai))
+                    {
+                        <p class="small"><i class="bi bi-phone me-1 text-muted"></i>@Model.NguoiDung.SoDienThoai</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.NguoiDung.Email))
+                    {
+                        <p class="small"><i class="bi bi-envelope me-1 text-muted"></i>@Model.NguoiDung.Email</p>
+                    }
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-4">
+                    <h6 class="fw-bold mb-3 text-muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:1px">Thống kê nhanh</h6>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted small">Tổng lượt đăng ký</span>
+                        <span class="badge bg-primary rounded-pill">@Model.LichSuDangKy.Count</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-muted small">Trạng thái</span>
+                        @if (Model.GoiHienTai != null && !Model.DaHetHan)
+                        {
+                            <span class="badge-active">Đang hoạt động</span>
+                        }
+                        else
+                        {
+                            <span class="badge-expired">Hết hạn</span>
+                        }
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Ngày tham gia</span>
+                        <span class="small fw-semibold">@Model.NguoiDung.NgayTao.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History -->
+@if (Model.LichSuDangKy.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold text-muted mb-0" style="font-size:.8rem;text-transform:uppercase;letter-spacing:1px">
+                    Lịch sử đăng ký gói
+                </h6>
+                <a asp-controller="Member" asp-action="LichSu" class="btn btn-sm btn-outline-primary" id="btnXemLichSu">
+                    Xem tất cả
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Gói tập</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dk in Model.LichSuDangKy.Take(5))
+                        {
+                            <tr>
+                                <td class="fw-semibold">@dk.GoiTap?.TenGoi</td>
+                                <td>@dk.NgayBatDau.ToString("dd/MM/yyyy")</td>
+                                <td class="@(dk.NgayKetThuc < DateTime.Today ? "text-danger" : "")">@dk.NgayKetThuc.ToString("dd/MM/yyyy")</td>
+                                <td class="text-success fw-semibold">@dk.TongTien.ToString("N0") ₫</td>
+                                <td>
+                                    @if (dk.TrangThai == "DangHoatDong")
+                                    {
+                                        <span class="badge-active">Đang hoạt động</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-expired">Hết hạn</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

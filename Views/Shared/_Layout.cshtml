@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - GYM Management</title>
+    <meta name="description" content="Hệ thống quản lý phòng Gym - Quản lý hội viên, gói tập và thiết bị" />
+    <!-- Bootstrap 5 -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <!-- Google Fonts - Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var vaiTro = ViewBag.CurrentVaiTro as string;
+        var hoTen = ViewBag.HoTen as string ?? "Người dùng";
+        var userId = ViewBag.CurrentUserId as int?;
+        var anhDaiDien = ViewBag.AnhDaiDien as string;
+        bool isLoggedIn = userId.HasValue;
+        bool isAdmin = vaiTro == "Admin";
+    }
+
+    @if (isLoggedIn)
+    {
+        <div class="wrapper">
+            <!-- Sidebar -->
+            <nav id="sidebar" class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-logo">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                        <span>GYM</span>
+                    </div>
+                    <p class="sidebar-tagline">Management System</p>
+                </div>
+
+                <ul class="sidebar-nav">
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item-header">QUẢN TRỊ</li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "ThongKe" ? "active" : "")"
+                               asp-controller="ThongKe" asp-action="Index">
+                                <i class="bi bi-graph-up-arrow"></i> Thống kê
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "NguoiDung" ? "active" : "")"
+                               asp-controller="NguoiDung" asp-action="Index">
+                                <i class="bi bi-people-fill"></i> Hội viên
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DangKyGoi" ? "active" : "")"
+                               asp-controller="DangKyGoi" asp-action="Index">
+                                <i class="bi bi-clipboard-check-fill"></i> Đăng ký gói
+                            </a>
+                        </li>
+
+                        <li class="nav-item-header">CẤU HÌNH</li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "GoiTap" ? "active" : "")"
+                               asp-controller="GoiTap" asp-action="Index">
+                                <i class="bi bi-box-fill"></i> Gói tập
+                            </a>
+                        </li>
+
+                    }
+                    else
+                    {
+                        <li class="nav-item-header">TRANG CHỦ</li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Member" && ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active" : "")"
+                               asp-controller="Member" asp-action="Dashboard">
+                                <i class="bi bi-speedometer2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "GoiTap" ? "active" : "")"
+                               asp-controller="GoiTap" asp-action="Index">
+                                <i class="bi bi-box-fill"></i> Gói tập
+                            </a>
+                        </li>
+                        <li>
+                            <a class="sidebar-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Member" && ViewContext.RouteData.Values["action"]?.ToString() == "LichSu" ? "active" : "")"
+                               asp-controller="Member" asp-action="LichSu">
+                                <i class="bi bi-clock-history"></i> Lịch sử
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-user">
+                        @if (!string.IsNullOrEmpty(anhDaiDien))
+                        {
+                            <img src="@anhDaiDien" alt="Avatar" class="user-avatar" />
+                        }
+                        else
+                        {
+                            <div class="user-avatar-placeholder">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                        }
+                        <div class="user-info">
+                            <div class="user-name">@hoTen</div>
+                            <div class="user-role badge @(isAdmin ? "bg-danger" : "bg-primary")">@(isAdmin ? "Admin" : "Member")</div>
+                        </div>
+                    </div>
+                    <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger w-100 mt-2">
+                            <i class="bi bi-box-arrow-left"></i> Đăng xuất
+                        </button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Sidebar Overlay (Mobile) -->
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <!-- Page Content -->
+            <div id="content">
+                <!-- Top Navbar -->
+                <nav class="top-navbar">
+                    <button id="sidebarToggle" class="btn btn-link">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <div class="top-navbar-right">
+                        <span class="text-muted d-none d-md-inline small" id="liveClock">
+                            <i class="bi bi-clock"></i> <span id="clockTime">@DateTime.Now.ToString("HH:mm:ss")</span> — @DateTime.Now.ToString("dd/MM/yyyy")
+                        </span>
+                    </div>
+                </nav>
+
+                <!-- Toast notifications -->
+                @if (TempData["Success"] != null)
+                {
+                    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+                        <div class="toast show align-items-center text-white bg-success border-0" role="alert" id="successToast">
+                            <div class="d-flex">
+                                <div class="toast-body"><i class="bi bi-check-circle me-2"></i>@TempData["Success"]</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+                        <div class="toast show align-items-center text-white bg-danger border-0" role="alert" id="errorToast">
+                            <div class="d-flex">
+                                <div class="toast-body"><i class="bi bi-x-circle me-2"></i>@TempData["Error"]</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+                @if (TempData["Warning"] != null)
+                {
+                    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+                        <div class="toast show align-items-center text-white bg-warning border-0" role="alert">
+                            <div class="d-flex">
+                                <div class="toast-body"><i class="bi bi-exclamation-circle me-2"></i>@TempData["Warning"]</div>
+                                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Main Content -->
+                <main class="main-content">
+                    @RenderBody()
+                </main>
+
+                <footer class="main-footer">
+                    <span>&copy; 2026 GYM Management System. All rights reserved.</span>
+                </footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Auth / Landing layout (no sidebar) -->
+        @RenderBody()
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        // Live clock update
+        const clockEl = document.getElementById('clockTime');
+        if (clockEl) {
+            setInterval(() => {
+                const now = new Date();
+                clockEl.textContent = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }, 1000);
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,348 @@
+@using GymManagement.Models
+@{
+    ViewData["Title"] = "Trang chủ";
+    Layout = "_Layout";
+    var goiTaps = ViewBag.GoiTaps as List<GoiTap> ?? new List<GoiTap>();
+    var totalMembers = ViewBag.TotalMembers as int? ?? 0;
+    var totalPackages = ViewBag.TotalPackages as int? ?? 0;
+}
+
+<!-- Landing Navbar -->
+<nav class="landing-navbar" id="landingNav">
+    <div class="container">
+        <a href="#" class="navbar-brand-custom">
+            <i class="bi bi-lightning-charge-fill"></i>
+            <span>GYM</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#features">Tính năng</a></li>
+            <li><a href="#pricing">Bảng giá</a></li>
+            <li><a href="#about">Giới thiệu</a></li>
+        </ul>
+        <a asp-controller="Auth" asp-action="Login" class="btn-nav-login">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn">
+            <i class="bi bi-list"></i>
+        </button>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="hero-section" id="hero">
+    <div class="hero-bg-effects">
+        <div class="hero-blob hero-blob-1"></div>
+        <div class="hero-blob hero-blob-2"></div>
+        <div class="hero-blob hero-blob-3"></div>
+        <div class="hero-grid"></div>
+        <canvas id="particles-canvas"></canvas>
+    </div>
+
+    <div class="hero-content">
+        <div class="hero-badge">
+            <i class="bi bi-stars"></i>
+            Hệ thống quản lý phòng Gym #1 Việt Nam
+        </div>
+
+        <h1 class="hero-title">
+            Nâng tầm <span class="typed-text" data-words="Sức khỏe|Sức mạnh|Kỷ luật|Phong độ"></span><span class="gradient-text" style="animation: borderGlow 2s infinite">|</span><br />
+            với <span class="gradient-text">GYM Management</span>
+        </h1>
+
+        <p class="hero-subtitle">
+            Hệ thống quản lý phòng Gym thông minh, hiện đại. Quản lý hội viên, gói tập, 
+            theo dõi doanh thu — tất cả trong một nền tảng duy nhất.
+        </p>
+
+        <div class="hero-cta">
+            <a asp-controller="Auth" asp-action="Register" class="btn-hero-primary" id="heroRegisterBtn">
+                <i class="bi bi-rocket-takeoff"></i> Bắt đầu ngay
+            </a>
+            <a href="#features" class="btn-hero-secondary">
+                <i class="bi bi-play-circle"></i> Tìm hiểu thêm
+            </a>
+        </div>
+
+        <div class="hero-stats">
+            <div class="hero-stat reveal">
+                <div class="hero-stat-value" data-count="@(totalMembers > 0 ? totalMembers : 500)" data-suffix="+">0</div>
+                <div class="hero-stat-label">Hội viên</div>
+            </div>
+            <div class="hero-stat reveal delay-200">
+                <div class="hero-stat-value" data-count="@(totalPackages > 0 ? totalPackages : 10)" data-suffix="+">0</div>
+                <div class="hero-stat-label">Gói tập</div>
+            </div>
+            <div class="hero-stat reveal delay-400">
+                <div class="hero-stat-value" data-count="99" data-suffix="%">0</div>
+                <div class="hero-stat-label">Hài lòng</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section" id="features">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <div class="section-tag">
+                <i class="bi bi-lightning-charge-fill"></i>
+                TÍNH NĂNG
+            </div>
+            <h2 class="section-title">Tất cả những gì bạn cần</h2>
+            <p class="section-subtitle">
+                Một nền tảng mạnh mẽ giúp quản lý phòng Gym của bạn dễ dàng và hiệu quả hơn bao giờ hết.
+            </p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon purple">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h3 class="feature-title">Quản lý Hội viên</h3>
+                <p class="feature-desc">
+                    Quản lý toàn bộ thông tin hội viên, theo dõi trạng thái và lịch sử tham gia một cách chi tiết.
+                </p>
+            </div>
+
+            <div class="feature-card reveal delay-200">
+                <div class="feature-icon green">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+                <h3 class="feature-title">Gói tập linh hoạt</h3>
+                <p class="feature-desc">
+                    Tạo và quản lý các gói tập đa dạng với mức giá và thời hạn phù hợp cho mọi đối tượng.
+                </p>
+            </div>
+
+            <div class="feature-card reveal delay-400">
+                <div class="feature-icon blue">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <h3 class="feature-title">Thống kê thông minh</h3>
+                <p class="feature-desc">
+                    Biểu đồ trực quan, báo cáo doanh thu theo tháng, phân tích xu hướng để đưa ra quyết định đúng đắn.
+                </p>
+            </div>
+
+            <div class="feature-card reveal">
+                <div class="feature-icon orange">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3 class="feature-title">Bảo mật tối ưu</h3>
+                <p class="feature-desc">
+                    Hệ thống phân quyền chặt chẽ, mã hóa dữ liệu, đảm bảo an toàn cho thông tin khách hàng.
+                </p>
+            </div>
+
+            <div class="feature-card reveal delay-200">
+                <div class="feature-icon pink">
+                    <i class="bi bi-heart-fill"></i>
+                </div>
+                <h3 class="feature-title">Yêu thích & Lưu trữ</h3>
+                <p class="feature-desc">
+                    Hội viên có thể đánh dấu gói tập yêu thích và dễ dàng truy cập sau này.
+                </p>
+            </div>
+
+            <div class="feature-card reveal delay-400">
+                <div class="feature-icon green">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </div>
+                <h3 class="feature-title">Xuất báo cáo Excel</h3>
+                <p class="feature-desc">
+                    Xuất dữ liệu thống kê, danh sách thành viên sang Excel chỉ với một cú nhấp chuột.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="section pricing-section" id="pricing">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <div class="section-tag">
+                <i class="bi bi-tag-fill"></i>
+                BẢNG GIÁ
+            </div>
+            <h2 class="section-title">Gói tập phù hợp cho bạn</h2>
+            <p class="section-subtitle">
+                Chọn gói tập phù hợp với nhu cầu và mục tiêu tập luyện của bạn.
+            </p>
+        </div>
+
+        <div class="pricing-grid">
+            @if (goiTaps.Any())
+            {
+                @foreach (var (goi, index) in goiTaps.Select((x, i) => (x, i)))
+                {
+                    <div class="pricing-card @(index == 1 ? "featured" : "") reveal @(index == 1 ? "delay-200" : index == 2 ? "delay-400" : "")">
+                        <div class="pricing-name">@goi.TenGoi</div>
+                        <div class="pricing-price">@goi.Gia.ToString("N0")₫</div>
+                        <div class="pricing-price-unit">/ @goi.ThoiHan tháng</div>
+
+                        <ul class="pricing-features">
+                            <li><i class="bi bi-check-circle-fill"></i> Tập không giới hạn</li>
+                            <li><i class="bi bi-check-circle-fill"></i> Huấn luyện viên hỗ trợ</li>
+                            <li><i class="bi bi-check-circle-fill"></i> @goi.ThoiHan tháng sử dụng</li>
+                            @if (!string.IsNullOrEmpty(goi.MoTa))
+                            {
+                                <li><i class="bi bi-check-circle-fill"></i> @goi.MoTa</li>
+                            }
+                            else
+                            {
+                                <li><i class="bi bi-check-circle-fill"></i> Phòng tập hiện đại</li>
+                            }
+                        </ul>
+
+                        <a asp-controller="Auth" asp-action="Register"
+                           class="btn-pricing @(index == 1 ? "btn-pricing-primary" : "btn-pricing-outline")">
+                            Đăng ký ngay
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- Default pricing if no data -->
+                <div class="pricing-card reveal">
+                    <div class="pricing-name">Cơ bản</div>
+                    <div class="pricing-price">299K</div>
+                    <div class="pricing-price-unit">/ 1 tháng</div>
+                    <ul class="pricing-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Tập không giới hạn</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Tủ đồ cá nhân</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Wifi miễn phí</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 1 tháng tập luyện</li>
+                    </ul>
+                    <a asp-controller="Auth" asp-action="Register" class="btn-pricing btn-pricing-outline">Đăng ký ngay</a>
+                </div>
+
+                <div class="pricing-card featured reveal delay-200">
+                    <div class="pricing-name">Tiêu chuẩn</div>
+                    <div class="pricing-price">799K</div>
+                    <div class="pricing-price-unit">/ 3 tháng</div>
+                    <ul class="pricing-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Tập không giới hạn</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Huấn luyện viên</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Phòng xông hơi</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 3 tháng tập luyện</li>
+                    </ul>
+                    <a asp-controller="Auth" asp-action="Register" class="btn-pricing btn-pricing-primary">Đăng ký ngay</a>
+                </div>
+
+                <div class="pricing-card reveal delay-400">
+                    <div class="pricing-name">VIP</div>
+                    <div class="pricing-price">1.999K</div>
+                    <div class="pricing-price-unit">/ 12 tháng</div>
+                    <ul class="pricing-features">
+                        <li><i class="bi bi-check-circle-fill"></i> Tập không giới hạn</li>
+                        <li><i class="bi bi-check-circle-fill"></i> PT 1-1 chuyên nghiệp</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Tất cả tiện ích</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 12 tháng tập luyện</li>
+                    </ul>
+                    <a asp-controller="Auth" asp-action="Register" class="btn-pricing btn-pricing-outline">Đăng ký ngay</a>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="section" id="about">
+    <div class="section-container">
+        <div class="section-header reveal">
+            <div class="section-tag">
+                <i class="bi bi-info-circle-fill"></i>
+                GIỚI THIỆU
+            </div>
+            <h2 class="section-title">Tại sao chọn chúng tôi?</h2>
+            <p class="section-subtitle">
+                Được phát triển bởi đội ngũ chuyên nghiệp, GYM Management mang đến giải pháp quản lý toàn diện.
+            </p>
+        </div>
+
+        <div class="features-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))">
+            <div class="feature-card reveal" style="text-align:center">
+                <div class="feature-icon green" style="margin:0 auto 20px">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+                <h3 class="feature-title">Nhanh chóng</h3>
+                <p class="feature-desc">Giao diện tối ưu, thao tác nhanh gọn chỉ với vài cú nhấp chuột.</p>
+            </div>
+            <div class="feature-card reveal delay-200" style="text-align:center">
+                <div class="feature-icon purple" style="margin:0 auto 20px">
+                    <i class="bi bi-cloud-check-fill"></i>
+                </div>
+                <h3 class="feature-title">Đám mây</h3>
+                <p class="feature-desc">Dữ liệu an toàn trên cloud, truy cập mọi lúc mọi nơi.</p>
+            </div>
+            <div class="feature-card reveal delay-400" style="text-align:center">
+                <div class="feature-icon blue" style="margin:0 auto 20px">
+                    <i class="bi bi-headset"></i>
+                </div>
+                <h3 class="feature-title">Hỗ trợ 24/7</h3>
+                <p class="feature-desc">Đội ngũ kỹ thuật luôn sẵn sàng hỗ trợ bạn bất kỳ lúc nào.</p>
+            </div>
+            <div class="feature-card reveal delay-600" style="text-align:center">
+                <div class="feature-icon orange" style="margin:0 auto 20px">
+                    <i class="bi bi-phone-fill"></i>
+                </div>
+                <h3 class="feature-title">Responsive</h3>
+                <p class="feature-desc">Giao diện tương thích hoàn hảo trên mọi thiết bị di động.</p>
+            </div>
+        </div>
+
+        <!-- CTA Card -->
+        <div class="cta-section">
+            <div class="cta-card reveal">
+                <h2 class="cta-title">
+                    <i class="bi bi-lightning-charge-fill me-2"></i>
+                    Sẵn sàng bắt đầu hành trình?
+                </h2>
+                <p class="cta-desc">
+                    Đăng ký ngay hôm nay và trải nghiệm hệ thống quản lý phòng Gym hiện đại nhất.
+                    Hàng trăm hội viên đã tin tưởng sử dụng.
+                </p>
+                <a asp-controller="Auth" asp-action="Register" class="btn-cta" id="ctaRegisterBtn">
+                    <i class="bi bi-rocket-takeoff"></i> Đăng ký miễn phí
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="landing-footer">
+    <div class="footer-grid">
+        <div>
+            <div class="footer-brand">
+                <i class="bi bi-lightning-charge-fill"></i>
+                GYM Management
+            </div>
+            <p class="footer-desc">
+                Hệ thống quản lý phòng Gym thông minh và hiện đại.
+                Giải pháp toàn diện cho chủ phòng tập và hội viên.
+            </p>
+        </div>
+        <div>
+            <h4 class="footer-title">Liên kết</h4>
+            <ul class="footer-links">
+                <li><a href="#features">Tính năng</a></li>
+                <li><a href="#pricing">Bảng giá</a></li>
+                <li><a href="#about">Giới thiệu</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4 class="footer-title">Tài khoản</h4>
+            <ul class="footer-links">
+                <li><a asp-controller="Auth" asp-action="Login">Đăng nhập</a></li>
+                <li><a asp-controller="Auth" asp-action="Register">Đăng ký</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 GYM Management System. All rights reserved.</p>
+    </div>
+</footer>

@@ -1,0 +1,220 @@
+@model GoiTapListViewModel
+@{
+    ViewData["Title"] = "Danh sách Gói tập";
+    bool isAdmin = ViewBag.CurrentVaiTro == "Admin";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-box-fill text-primary me-2"></i>Gói tập</h1>
+        <p class="page-subtitle">Quản lý danh sách các gói tập</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary" id="btnAddGoiTap">
+            <i class="bi bi-plus-lg me-2"></i>Thêm gói tập
+        </a>
+    }
+</div>
+
+<!-- Filter -->
+<div class="filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tìm kiếm</label>
+            <input name="search" value="@Model.Search" class="form-control" placeholder="Tên gói tập..." id="searchGoiTap" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Giá từ (VNĐ)</label>
+            <input name="giaMin" value="@Model.GiaMin" type="number" class="form-control" placeholder="0" id="giaMin" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Giá đến (VNĐ)</label>
+            <input name="giaMax" value="@Model.GiaMax" type="number" class="form-control" placeholder="10000000" id="giaMax" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Sắp xếp</label>
+            <select name="sortBy" class="form-select">
+                <option value="">-- Mặc định --</option>
+                <option value="TenGoi" selected="@(Model.SortBy == "TenGoi")">Tên gói</option>
+                <option value="Gia" selected="@(Model.SortBy == "Gia")">Giá</option>
+                <option value="ThoiHan" selected="@(Model.SortBy == "ThoiHan")">Thời hạn</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100" id="btnSearchGoiTap">
+                <i class="bi bi-search me-1"></i>Tìm kiếm
+            </button>
+        </div>
+        <input type="hidden" name="sortDesc" value="@Model.SortDesc" />
+    </form>
+</div>
+
+<!-- Results info -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small">Tìm thấy <strong>@Model.TotalCount</strong> gói tập</span>
+    <span class="text-muted small">Trang @Model.Page / @Model.TotalPages</span>
+</div>
+
+@if (isAdmin)
+{
+    <!-- Admin: Table view -->
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>
+                                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-sortBy="TenGoi"
+                                   asp-route-sortDesc="@(Model.SortBy == "TenGoi" && !Model.SortDesc)" class="sort-link">
+                                    Tên gói <i class="bi bi-arrow-down-up"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-sortBy="ThoiHan"
+                                   asp-route-sortDesc="@(Model.SortBy == "ThoiHan" && !Model.SortDesc)" class="sort-link">
+                                    Thời hạn <i class="bi bi-arrow-down-up"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a asp-action="Index" asp-route-search="@Model.Search" asp-route-sortBy="Gia"
+                                   asp-route-sortDesc="@(Model.SortBy == "Gia" && !Model.SortDesc)" class="sort-link">
+                                    Giá <i class="bi bi-arrow-down-up"></i>
+                                </a>
+                            </th>
+                            <th>Mô tả</th>
+                            <th>Ngày tạo</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Items.Any())
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                    Không có dữ liệu
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var (item, index) in Model.Items.Select((x, i) => (x, i)))
+                        {
+                            <tr>
+                                <td class="text-muted">@((Model.Page - 1) * Model.PageSize + index + 1)</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if (!string.IsNullOrEmpty(item.AnhGoiTap))
+                                        {
+                                            <img src="@item.AnhGoiTap" class="img-thumbnail-sm" alt="@item.TenGoi" />
+                                        }
+                                        <strong>@item.TenGoi</strong>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-info text-dark">@item.ThoiHan tháng</span></td>
+                                <td class="fw-semibold text-success">@item.Gia.ToString("N0") VNĐ</td>
+                                <td><span class="text-muted small">@(item.MoTa?.Length > 60 ? item.MoTa[..60] + "..." : item.MoTa)</span></td>
+                                <td class="text-muted small">@item.NgayTao.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.MaGoi" class="btn btn-outline-primary btn-action me-1" id="btnEditGoiTap_@item.MaGoi">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.MaGoi" method="post" class="delete-form" id="deleteFormGoiTap_@item.MaGoi">
+                                        @Html.AntiForgeryToken()
+                                        <button type="button" class="btn btn-outline-danger btn-action"
+                                                data-delete-form="deleteFormGoiTap_@item.MaGoi"
+                                                id="btnDeleteGoiTap_@item.MaGoi">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Member: Card view with bookmark -->
+    <div class="row g-4">
+        @foreach (var item in Model.Items)
+        {
+            var isBookmarked = Model.YeuThichIds.Contains(item.MaGoi);
+            <div class="col-md-6 col-lg-4">
+                <div class="package-card card h-100">
+                    <div class="card-header text-white position-relative" style="background: linear-gradient(135deg, #6c63ff, #8b5cf6); padding: 20px;">
+                        <form asp-action="ToggleYeuThich" asp-route-maGoi="@item.MaGoi" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="bookmark-btn @(isBookmarked ? "bookmarked" : "")" id="bookmark_@item.MaGoi"
+                                    title="@(isBookmarked ? "Bỏ yêu thích" : "Yêu thích")">
+                                <i class="bi @(isBookmarked ? "bi-heart-fill" : "bi-heart")"></i>
+                            </button>
+                        </form>
+                        <div class="package-price">@item.Gia.ToString("N0") ₫</div>
+                        <div class="package-duration mt-1">
+                            <i class="bi bi-clock me-1"></i>@item.ThoiHan tháng (@(item.ThoiHan * 30) ngày)
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@item.TenGoi</h5>
+                        <p class="card-text text-muted small">@(item.MoTa ?? "Gói tập chất lượng cao")</p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">@((item.Gia / item.ThoiHan).ToString("N0")) VNĐ/tháng</small>
+                            @if (isBookmarked)
+                            {
+                                <span class="badge-active"><i class="bi bi-heart-fill me-1"></i>Yêu thích</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Items.Any())
+        {
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted d-block mb-2"></i>
+                <p class="text-muted">Không tìm thấy gói tập nào</p>
+            </div>
+        }
+    </div>
+}
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <nav class="mt-4" aria-label="Phân trang">
+        <ul class="pagination justify-content-center">
+            @if (Model.Page > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)"
+                       asp-route-sortBy="@Model.SortBy" asp-route-sortDesc="@Model.SortDesc">«</a>
+                </li>
+            }
+            @for (int i = Math.Max(1, Model.Page - 2); i <= Math.Min(Model.TotalPages, Model.Page + 2); i++)
+            {
+                <li class="page-item @(i == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-page="@i"
+                       asp-route-sortBy="@Model.SortBy" asp-route-sortDesc="@Model.SortDesc">@i</a>
+                </li>
+            }
+            @if (Model.Page < Model.TotalPages)
+            {
+                <li class="page-item">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)"
+                       asp-route-sortBy="@Model.SortBy" asp-route-sortDesc="@Model.SortDesc">»</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

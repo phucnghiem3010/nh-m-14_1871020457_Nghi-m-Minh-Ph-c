@@ -1,0 +1,8 @@
+﻿/* Layout-scoped styles */
+/* All main styles are in wwwroot/css/site.css */
+
+a.navbar-brand {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}

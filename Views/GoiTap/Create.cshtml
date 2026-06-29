@@ -1,0 +1,93 @@
+@model GoiTapFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Sửa gói tập" : "Thêm gói tập";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">
+            <i class="bi bi-@(Model.IsEdit ? "pencil-square" : "plus-circle") text-primary me-2"></i>
+            @ViewData["Title"]
+        </h1>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="@(Model.IsEdit ? "Edit" : "Create")" asp-route-id="@Model.MaGoi"
+                      method="post" enctype="multipart/form-data" id="goiTapForm">
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <label asp-for="TenGoi" class="form-label"></label>
+                            <input asp-for="TenGoi" class="form-control" placeholder="VD: Gói 3 tháng" id="tenGoiInput" />
+                            <span asp-validation-for="TenGoi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="ThoiHan" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="ThoiHan" type="number" class="form-control" min="1" max="120" id="thoiHanInput" />
+                                <span class="input-group-text">tháng</span>
+                            </div>
+                            <span asp-validation-for="ThoiHan" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Gia" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Gia" type="number" class="form-control" min="1000" step="1000"
+                                       placeholder="500000" id="giaInput" />
+                                <span class="input-group-text">VNĐ</span>
+                            </div>
+                            <span asp-validation-for="Gia" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Ảnh gói tập</label>
+                            <input type="file" name="AnhFile" class="form-control" accept="image/*"
+                                   data-preview="imgPreview" id="anhGoiTapInput" />
+                            @if (!string.IsNullOrEmpty(Model.AnhGoiTapHienTai))
+                            {
+                                <img id="imgPreview" src="@Model.AnhGoiTapHienTai" class="img-preview" />
+                                <input type="hidden" asp-for="AnhGoiTapHienTai" />
+                            }
+                            else
+                            {
+                                <img id="imgPreview" src="#" class="img-preview" style="display:none" />
+                            }
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="MoTa" class="form-label"></label>
+                            <textarea asp-for="MoTa" class="form-control" rows="4"
+                                      placeholder="Mô tả chi tiết về gói tập..." id="moTaInput"></textarea>
+                            <span asp-validation-for="MoTa" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg me-1"></i>Hủy
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="btnSaveGoiTap">
+                            <i class="bi bi-check-lg me-1"></i>@(Model.IsEdit ? "Lưu thay đổi" : "Thêm gói tập")
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

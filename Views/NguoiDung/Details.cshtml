@@ -1,0 +1,68 @@
+@model GymManagement.Models.NguoiDung
+@{
+    ViewData["Title"] = "Chi tiết hội viên - " + Model.HoTen;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title"><i class="bi bi-person-circle text-primary me-2"></i>@Model.HoTen</h1>
+        <p class="page-subtitle">Thông tin chi tiết hội viên</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.MaNguoiDung" class="btn btn-primary" id="btnEditDetail">
+            <i class="bi bi-pencil me-1"></i>Sửa
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Danh sách
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card text-center p-4">
+            @if (!string.IsNullOrEmpty(Model.AnhDaiDien))
+            {
+                <img src="@Model.AnhDaiDien" class="rounded-circle mb-3 mx-auto d-block" style="width:100px;height:100px;object-fit:cover;border:3px solid var(--accent)" alt="@Model.HoTen" />
+            }
+            else
+            {
+                <div class="mx-auto mb-3" style="width:100px;height:100px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:white;">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+            }
+            <h5 class="fw-bold">@Model.HoTen</h5>
+            <p class="text-muted">@Model.TenDangNhap</p>
+            <span class="badge @(Model.VaiTro == "Admin" ? "bg-danger" : "bg-primary") rounded-pill">@Model.VaiTro</span>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3 text-muted text-uppercase" style="font-size:.75rem;letter-spacing:1px">Thông tin cá nhân</h6>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Ngày sinh</label>
+                        <p class="fw-semibold">@(Model.NgaySinh?.ToString("dd/MM/yyyy") ?? "—")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Giới tính</label>
+                        <p class="fw-semibold">@(Model.GioiTinh ?? "—")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Số điện thoại</label>
+                        <p class="fw-semibold">@(Model.SoDienThoai ?? "—")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Email</label>
+                        <p class="fw-semibold">@(Model.Email ?? "—")</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small">Ngày tạo</label>
+                        <p class="fw-semibold">@Model.NgayTao.ToString("dd/MM/yyyy HH:mm")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
